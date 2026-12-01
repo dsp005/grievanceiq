@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Public Grievance Redressal Portal (Prototype) – GrievanceIQ</title>
+<style>
+:root{--bg:#f5f7f8;--card:#fff;--ink:#14212b;--mut:#5d6b76;--line:#e1e6ea;--acc:#1e3a8a;--acc2:#172554;--warn:#b45309;--bad:#b91c1c;--good:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#0b1f4d,#1e3a8a);color:#fff;padding:22px 16px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header h1{margin:0;font-size:26px;letter-spacing:.2px}
+header p{margin:4px 0 0;opacity:.9}
+section{margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:var(--acc2)}
+button.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+button:disabled{opacity:.5;cursor:wait}
+input[type=password],input[type=text],input[type=tel],textarea{border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;width:100%}
+textarea{min-height:80px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:26px}
+.kpi span{color:var(--mut);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#e8eefc;color:var(--acc2)}
+.tag.r{background:#fee2e2;color:var(--bad)}.tag.o{background:#fef3c7;color:var(--warn)}
+.bar{height:10px;background:#e8eefc;border-radius:5px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.muted{color:var(--mut);font-size:13px}
+.hot{cursor:pointer}
+.hot:hover td{background:#eef3fd}
+.play{background:#f6f8fd}
+.play ul{margin:4px 0 8px 18px;padding:0}
+.heat{overflow:auto}
+.heat td,.heat th{text-align:center;padding:5px 7px;font-size:13px;min-width:46px}
+.heat th:first-child,.heat td:first-child{text-align:left}
+.ai{white-space:pre-wrap}
+.ai h4{margin:12px 0 4px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;font-size:13px}
+.err{background:#fef2f2;border:1px solid #fecaca;color:var(--bad);border-radius:8px;padding:8px 10px;font-size:13px}
+details summary{cursor:pointer;color:var(--acc);font-weight:600}
+[hidden]{display:none!important}
+.view{display:none}.view.on{display:block}
+.strip{background:#fef3c7;color:#78350f;font-size:12.5px;text-align:center;padding:5px 10px;border-bottom:1px solid #fde68a}
+header{border-bottom:4px solid #c9a227}
+header .hi{font-size:17px;opacity:.95;margin:2px 0 4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding-bottom:0}
+.tabs button{background:rgba(255,255,255,.12);color:#fff;border-radius:8px 8px 0 0;padding:9px 14px}
+.tabs button:hover{background:rgba(255,255,255,.22)}
+.tabs button.on{background:#fff;color:#1e3a8a;font-weight:600}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #c9a227;outline-offset:1px}
+.mbg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:22px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.tick{width:84px;height:84px;margin:0 auto 6px;display:block}
+.tick circle{fill:none;stroke:#15803d;stroke-width:4;stroke-dasharray:227;stroke-dashoffset:227;animation:dr .6s ease forwards}
+.tick path{fill:none;stroke:#15803d;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:52;stroke-dashoffset:52;animation:dr .4s .5s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.tick circle,.tick path{animation:none;stroke-dashoffset:0}}
+.modal h2{color:#15803d;margin:4px 0 6px}
+.tid{display:inline-block;font:600 18px ui-monospace,Menlo,Consolas,monospace;background:#f0fdf4;border:1px dashed #15803d;border-radius:8px;padding:6px 12px;margin:6px 0}
+.sms{background:#f1f5f9;border-radius:12px;text-align:left;padding:10px 12px;font-size:14px;margin-top:12px}
+.sms small{display:block;color:var(--mut);margin-bottom:4px}
+.okline{color:#15803d;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.tag.g{background:#dcfce7;color:#15803d}
+.ti{width:20px;height:20px;flex:none}
+.sr{position:absolute;left:-9999px}
+.langsel{margin-left:auto;align-self:center}
+.langsel select{padding:7px 10px;border-radius:8px;border:1px solid #fff;font:inherit;background:#fff;color:#1e3a8a}
+footer{padding:20px 0 40px;color:var(--mut);font-size:13px}
+@media print{header button,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="strip" data-i18n="strip">Prototype for demonstration — not an official government website</div>
+<header><div class="wrap">
+<h1 data-i18n="title">Public Grievance Redressal Portal</h1>
+<p data-i18n="tag">Register your complaint · Track its status · Help us fix the root cause</p>
+</div>
+<nav class="wrap tabs" aria-label="Main sections">
+<button type="button" data-tab="file" class="on" data-i18n="tab_file">File Complaint</button>
+<button type="button" data-tab="track" data-i18n="tab_track">Track Complaint</button>
+<button type="button" data-tab="officer" data-i18n="tab_officer">Officer Dashboard</button>
+<span class="langsel"><label for="lang" class="sr" data-i18n="lang">Language</label>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option></select></span>
+</nav></header>
+
+<main class="wrap">
+
+<section class="card view on" data-view="file" id="formCard">
+<h2 data-i18n="f_title">File a complaint</h2>
+<p class="muted" style="margin:0 0 10px" data-i18n="f_note">Your name and mobile number are used only to contact you about this complaint. Do not enter Aadhaar, bank or card details. In an emergency, call 112.</p>
+<form id="cForm" class="grid2" style="align-items:start" autocomplete="on">
+<div><label for="cName"><b data-i18n="l_name">Full name</b></label>
+<input type="text" id="cName" autocomplete="name" data-i18n-ph="ph_name" placeholder="e.g. Ramesh Kumar" required></div>
+<div><label for="cMob"><b data-i18n="l_mob">Mobile number</b></label>
+<input type="tel" id="cMob" inputmode="numeric" autocomplete="tel" maxlength="14" data-i18n-ph="ph_mob" placeholder="10-digit mobile number" required></div>
+<div><label for="cState"><b data-i18n="l_state">State / Union Territory</b></label>
+<select id="cState" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:#fff" required></select></div>
+<div><label for="cDist"><b data-i18n="l_dist">District</b></label>
+<input type="text" id="cDist" data-i18n-ph="ph_dist" placeholder="e.g. Bhopal" required></div>
+<div><label for="cCity"><b data-i18n="l_city">City / town</b></label>
+<input type="text" id="cCity" data-i18n-ph="ph_city" placeholder="e.g. Bhopal" required></div>
+<div><label for="cPin"><b data-i18n="l_pin">PIN code</b></label>
+<input type="text" id="cPin" inputmode="numeric" maxlength="6" data-i18n-ph="ph_pin" placeholder="e.g. 462001" required></div>
+<div style="grid-column:1/-1"><label for="cAddr"><b data-i18n="l_addr">Address of the problem</b> <span class="muted" data-i18n="h_addr">(street, colony, house / pole / pipe number)</span></label>
+<input type="text" id="cAddr" data-i18n-ph="ph_addr" placeholder="e.g. Lane 3, Shanti Nagar, near water tank" required></div>
+<div><label for="cLand"><b data-i18n="l_land">Nearby landmark</b> <span class="muted" data-i18n="h_opt">(optional)</span></label>
+<input type="text" id="cLand" data-i18n-ph="ph_land" placeholder="e.g. opposite government school"></div>
+<div><label for="cWard"><b data-i18n="l_ward">Ward / locality</b> <span class="muted" data-i18n="h_ward">(if you know it)</span></label>
+<input type="text" id="cWard" list="wardList" data-i18n-ph="ph_ward" placeholder="e.g. Ward 4">
+<datalist id="wardList"></datalist></div>
+<div class="row" style="grid-column:1/-1"><button type="button" class="sec" id="btnGeo" data-i18n="btn_geo">Use my current location</button><span class="muted" id="geoMsg"></span></div>
+<div style="grid-column:1/-1"><label for="cCat"><b data-i18n="l_cat">Type of problem</b></label>
+<select id="cCat" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:#fff"></select></div>
+<div style="grid-column:1/-1"><label for="cText"><b data-i18n="l_text">What is the problem?</b></label>
+<textarea id="cText" style="min-height:100px;font-family:inherit;font-size:15px" data-i18n-ph="ph_text" placeholder="Describe the problem, where it is and how long it has been going on" required></textarea></div>
+<div style="grid-column:1/-1" class="row"><button type="submit" data-i18n="btn_submit">Submit complaint</button><span id="cMsg" aria-live="polite"></span></div>
+</form>
+<p class="muted" style="margin:12px 0 0" data-i18n="demo_note">Demo note: complaints are saved only in this browser (no server). For real use, connect the form to a shared database or a form tool.</p>
+</section>
+
+<section class="card view" data-view="track" id="trackCard">
+<h2 data-i18n="tr_title">Track your complaint</h2>
+<form id="tForm" class="row"><input type="text" id="tId" data-i18n-ph="ph_tid" placeholder="Ticket ID, e.g. GR-LX3K9A" style="max-width:260px" required>
+<input type="tel" id="tMob" inputmode="numeric" maxlength="14" data-i18n-ph="ph_tmob" placeholder="10-digit mobile number" style="max-width:240px" required>
+<button type="submit" data-i18n="btn_track">Track</button></form>
+<div id="tOut" style="margin-top:12px"></div>
+<p class="muted" style="margin:8px 0 0" data-i18n="tr_note">Demo: tracking works for complaints filed on this device.</p>
+</section>
+
+<section class="card noprint view" data-view="officer" id="dataCard">
+<h2 data-i18n="o_title">Officer dashboard</h2>
+<p class="note" style="margin:0 0 6px" data-i18n="o_note">Prototype: in a real deployment this view would sit behind officer login.</p>
+<p class="note" style="margin:0 0 6px" data-i18n="o_pii">Name and mobile number are excluded from the analysis and from the AI report. The first CSV button leaves them out; use the contact-details CSV only for follow-up and keep it private.</p>
+<p class="note" style="margin:0 0 10px" data-i18n="o_en">The analytics and reports below are available in English only.</p>
+<div class="row" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+<span class="muted" id="cCount"></span>
+<button class="sec" id="btnAnalyseMine" data-i18n="btn_analyse">Analyse submitted complaints</button>
+<button class="sec" id="btnCsvMine" data-i18n="btn_csv">Download as CSV</button>
+<button class="sec" id="btnCsvPii" data-i18n="btn_csv_pii">CSV with contact details</button>
+<button class="sec" id="btnClearMine" data-i18n="btn_clear">Clear</button>
+</div>
+<div class="row">
+<button id="btnDemo">Load demo data (synthetic complaints)</button>
+<label class="btn sec" style="cursor:pointer">Upload CSV<input id="file" type="file" accept=".csv,text/csv" hidden></label>
+<button class="sec" id="btnSample">Download CSV template</button>
+</div>
+<details style="margin-top:10px"><summary>…or paste CSV text</summary>
+<textarea id="paste" placeholder="date,ward,department,description,status,closed_date&#10;2026-10-02,Ward 4,Water,No water supply for 3 days,Closed,2026-10-05"></textarea>
+<div style="margin-top:6px"><button id="btnPaste" class="sec">Analyse pasted data</button></div>
+</details>
+<p class="muted" style="margin:10px 0 0">Columns are auto-detected: date, ward/area, department/category, description, status, closed/resolved date (the last two are optional but unlock "failed-fix" detection). All analysis runs in your browser — nothing is uploaded anywhere. Demo data is synthetic.</p>
+<div id="loadMsg"></div>
+</section>
+
+<div id="results" class="view" data-view="officer" hidden>
+
+<section>
+<div class="kpis" id="kpis"></div>
+</section>
+
+<section class="card">
+<h2>2 · Chronic hotspots — where the same complaint keeps coming back</h2>
+<p class="muted">Ranked by volume + repeat filings (same ward &amp; issue within 45 days). Click a row for the root-cause hypothesis and prevention playbook.</p>
+<div style="overflow:auto"><table id="hotTbl"></table></div>
+</section>
+
+<section class="grid2">
+<div class="card"><h2>Issue themes</h2><div id="themeBars"></div></div>
+<div class="card"><h2>Monthly trend (top 4 themes)</h2><div id="trend"></div></div>
+</section>
+
+<section class="card heat">
+<h2>Ward × issue heatmap</h2>
+<div id="heat"></div>
+</section>
+
+<section class="card">
+<h2>3 · Early-warning signals</h2>
+<p class="muted">Ward + issue pairs where the last 30 days run well above their own earlier baseline — fix these <i>before</i> they become repeat complaints.</p>
+<div id="warn"></div>
+</section>
+
+<section class="card">
+<h2>4 · Root-cause &amp; prevention report</h2>
+<div class="row noprint">
+<button id="btnRule">Generate rule-based report</button>
+<button id="btnAI" class="sec">Generate AI report (own API key)</button>
+<button id="btnDl" class="sec">Download report (.md)</button>
+<button id="btnPrint" class="sec">Print / Save PDF</button>
+</div>
+<details class="noprint" style="margin-top:10px"><summary>AI settings</summary>
+<p class="muted">Paste your own Anthropic API key. It stays in this page's memory only (never saved, never sent anywhere except api.anthropic.com). Only aggregated statistics and a few sample complaint texts are sent — remove personal details from your CSV first.</p>
+<input type="password" id="key" placeholder="sk-ant-…" autocomplete="off">
+</details>
+<div id="report" class="ai" style="margin-top:12px"><span class="muted">Click a generate button.</span></div>
+</section>
+
+</div>
+
+<footer data-i18n-html="foot">Prototype portal — not an official government website. Analytics by GrievanceIQ. Root causes shown are data-driven <b>hypotheses</b> to be verified on the ground, not conclusions.</footer>
+</main>
+
+<div class="mbg" id="okModal" hidden role="dialog" aria-modal="true" aria-labelledby="okTitle">
+<div class="modal">
+<svg class="tick" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg>
+<h2 id="okTitle" data-i18n="ok_title">Complaint submitted successfully</h2>
+<div><span class="muted" data-i18n="ok_ticket">Ticket ID</span><br><span class="tid" id="okId"></span></div>
+<p class="muted" style="margin:6px 0 0" data-i18n="ok_msg">Please note this ticket ID. You can track your complaint with it and your mobile number.</p>
+<div class="sms"><small id="smsLabel"></small><div id="smsBody"></div></div>
+<p class="muted" style="font-size:12px;margin:8px 0 14px" data-i18n="sms_demo">Demo preview — this prototype cannot send real SMS. A live system needs an SMS gateway.</p>
+<button type="button" id="okBtn" data-i18n="btn_ok">OK</button>
+</div></div>
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const fmt=d=>d.toLocaleDateString('en-CA');
+const mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+
+/* ---------- theme library (classifier + root-cause knowledge) ---------- */
+const THEMES={
+water_supply:{label:'Water supply / pressure',dept:'Water',sla:4,
+ kw:['no water','water supply','low pressure','water pressure','tap water not','leak','pipeline','not received water','supply timing'],
+ texts:['No water supply in our lane for 3 days','Very low water pressure in taps since last week','Tap water not received this morning again','Pipeline leakage near main road, supply reduced'],
+ cause:'Ageing distribution pipelines, pump downtime and ad-hoc valve operations causing tail-end starvation; repairs are patched rather than the failing segment replaced.',
+ now:['Dispatch a tanker roster to the affected lanes within 24h','Publish and enforce a fixed valve-operation timetable','Tag each complaint to a pipeline segment, not just a ward'],
+ sys:['Replace/rehabilitate the highest-leak pipeline segments in this ward','Install pressure sensors at tail-end nodes for automatic alerts','Preventive maintenance calendar for pumps (not breakdown-only)'],
+ owner:'Water Works / Jal Nigam',kpi:'Repeat water complaints per 1,000 households; hours of supply per day at tail-end'},
+water_quality:{label:'Water quality / contamination',dept:'Water',sla:5,
+ kw:['dirty','contaminat','smell','muddy','turbid','foul water','discolou'],
+ texts:['Dirty muddy water coming from taps','Contaminated water with bad smell since yesterday','Turbid water in the morning supply, children fell ill'],
+ cause:'Cross-contamination where water mains run close to damaged sewer lines, or sediment disturbed after pressure fluctuations / repairs without flushing.',
+ now:['Flush mains and test residual chlorine in the ward within 24h','Issue boil-water advisory where tests fail','Inspect sewer–water main crossings near complaint cluster'],
+ sys:['Schedule post-repair flushing as a mandatory closure step','Map and relocate water mains lying in sewer trenches','Weekly sampling at complaint-dense points'],
+ owner:'Water Works + Public Health',kpi:'% samples failing quality tests; repeat contamination complaints within 30 days'},
+pothole:{label:'Potholes / damaged roads',dept:'Roads',sla:7,
+ kw:['pothole','crater','road damage','broken road','road repair','damaged road'],
+ texts:['Large pothole near school gate, not repaired','Road broken after pipeline work, bikes skidding','Crater on main road since monsoon'],
+ cause:'Surface patching without fixing drainage/base layer, and utility cuts restored poorly, so the same stretch fails after each rain.',
+ now:['Cold-mix patch within 48h on high-traffic stretches','Barricade and mark hazards'],
+ sys:['Re-lay full-depth repair where a stretch failed more than twice','Make utility agencies post a restoration bond for road cuts','Fix side-drains before resurfacing'],
+ owner:'Roads / PWD',kpi:'Re-failure rate of repaired stretches within 90 days'},
+waterlogging:{label:'Waterlogging / flooding',dept:'Drainage',sla:3,
+ kw:['waterlog','flood','stagnant','water standing'],
+ texts:['Water stagnant on road after rain, waterlogging for two days','Colony flooded, no outlet for rainwater'],
+ cause:'Choked stormwater outlets and encroached nalas combined with levels that no longer drain by gravity after road raising.',
+ now:['Deploy pumps at known low points before forecast rain','Clear inlets and gratings'],
+ sys:['Pre-monsoon de-silting audit with photo proof','Re-grade low points / add outlets','Clear nala encroachments'],
+ owner:'Drainage / Storm-water cell',kpi:'Hours to clear water after 50 mm rain'},
+garbage:{label:'Garbage collection',dept:'Sanitation',sla:2,
+ kw:['garbage','waste','trash','dump','not collected','dustbin','litter'],
+ texts:['Garbage not collected for 4 days','Waste dumped at corner, overflowing dustbin','Trash piles near market, foul smell'],
+ cause:'Route design and vehicle capacity do not match actual waste volume; missed pick-ups are not tracked per route, so the same points are skipped repeatedly.',
+ now:['Clear the visible dump points the same day','Add a second pick-up for market/commercial points'],
+ sys:['GPS-track collection vehicles and publish route adherence','Re-plan routes using complaint density','Door-to-door segregation drive + penalties for dumping'],
+ owner:'Sanitation / Solid Waste',kpi:'Route adherence %; repeat dump-point complaints'},
+sewer:{label:'Sewer / drain overflow',dept:'Sanitation',sla:3,
+ kw:['sewer','manhole','drain','overflow','choke','sewage'],
+ texts:['Drain overflowing near market, sewage on road','Sewer line choked, manhole overflowing','Open drain blocked, mosquitoes breeding'],
+ cause:'Under-sized or silted sewer lines with grease/solid-waste blockages; jetting clears the symptom but trunk capacity and dumping habits remain.',
+ now:['Super-sucker / jetting machine at the blocked line within 24h','Cover open manholes'],
+ sys:['CCTV-inspect trunk lines in repeat wards','Grease traps for food markets','Scheduled de-silting by line, not on complaint'],
+ owner:'Sewerage Dept',kpi:'Blockage complaints per km of sewer; time between repeat blockages'},
+power_cut:{label:'Power cuts / voltage',dept:'Electricity',sla:2,
+ kw:['power cut','outage','no electricity','load shedding','voltage','transformer','blackout','power failure'],
+ texts:['Frequent power cuts every evening','Low voltage, transformer overloaded','No electricity since morning, third time this week'],
+ cause:'Distribution transformer / feeder overload from unplanned load growth; faults are restored by re-fusing without upgrading capacity.',
+ now:['Load-balance across feeders during peak hours','Temporary transformer if overload is confirmed'],
+ sys:['Upgrade transformer capacity in the repeat zone','Pre-summer thermal scan of lines and joints','SMS alerts for planned outages'],
+ owner:'Electricity Distribution Co.',kpi:'Feeder trips per month; SAIFI/SAIDI for the ward'},
+streetlight:{label:'Street lights',dept:'Electricity',sla:5,
+ kw:['street light','streetlight','lamp','dark lane'],
+ texts:['Street light not working for two weeks','Dark lane, lamp post fused near park'],
+ cause:'Reactive fixing of single lamps with no ward-level maintenance cycle or spare-stock tracking.',
+ now:['Batch-repair all reported lamps in one visit'],
+ sys:['Switch to remote-monitored LED with auto fault reporting','Quarterly ward-wise maintenance round'],
+ owner:'Street-lighting cell',kpi:'% lamps working (night audit)'},
+ration:{label:'Ration / PDS issues',dept:'Food & Civil Supplies',sla:6,
+ kw:['ration','pds','fair price','shop closed','card'],
+ texts:['Ration shop closed on distribution days','Got less quantity of ration than entitled','Ration card not updated, grain denied'],
+ cause:'Shop-level irregularity (timings, short-weighing) with no routine inspection; digital records lag behind beneficiary changes.',
+ now:['Surprise inspection of the named shop','Display entitlements and timings at shop'],
+ sys:['E-PoS + SMS receipts for each issue','Shop-level complaint scorecard triggering inspections','Monthly beneficiary data sync'],
+ owner:'Food & Civil Supplies',kpi:'Complaints per shop; inspection coverage %'},
+health:{label:'Health centre services',dept:'Health',sla:6,
+ kw:['doctor','medicine','phc','hospital','nurse','clinic'],
+ texts:['Doctor absent at PHC again','Medicine out of stock at the clinic','No nurse available, long waiting at hospital'],
+ cause:'Staff attendance and drug-stock gaps at the facility: indents are raised late and posts are vacant, so shortages recur monthly.',
+ now:['Deploy a rotation doctor / mobile unit','Emergency local purchase of essential drugs'],
+ sys:['Biometric attendance with public dashboard','Auto-reorder at minimum stock levels','Fill vacancies / cluster-based staffing'],
+ owner:'Health Dept / CMHO',kpi:'Days of stock-out per month; OPD doctor availability %'},
+encroachment:{label:'Encroachment / illegal construction',dept:'Town Planning',sla:10,
+ kw:['encroach','illegal construction','unauthorised','unauthorized','footpath blocked','illegal shop'],
+ texts:['Shopkeepers have encroached the footpath, pedestrians walk on the road','Illegal construction going on without permission near the market'],
+ cause:'Encroachments are removed in one-off drives without follow-up, so they return within weeks; there is no ward-level register of cleared sites.',
+ now:['Inspect and issue a notice for the reported site','Clear the obstruction in the next enforcement drive'],
+ sys:['Keep a register of cleared sites and re-inspect monthly','Mark vending zones so legal vendors have a place','Geo-tag complaints and track repeat sites'],
+ owner:'Town Planning / Enforcement',kpi:'% of cleared sites re-encroached within 90 days'},
+stray_animals:{label:'Stray animals / dogs',dept:'Animal Control',sla:5,
+ kw:['stray','dog bite','dogs','cattle','monkey','animal'],
+ texts:['Pack of stray dogs attacking people in our lane','Stray cattle roaming on the main road at night'],
+ cause:'Sterilisation and vaccination coverage is low and open food waste keeps stray populations in the same spots.',
+ now:['Dispatch the animal-control team to the reported spot','Run a cattle-catching van on the road at night'],
+ sys:['Ward-wise sterilisation and vaccination drive','Fix garbage dump points that feed strays','Add shelter capacity for cattle'],
+ owner:'Animal Control / Municipal Veterinary',kpi:'Dog-bite incidents per month; sterilisation coverage %'},
+pollution:{label:'Noise / air pollution',dept:'Pollution Control',sla:7,
+ kw:['noise','loudspeaker','smoke','pollution','burning','dust','factory'],
+ texts:['Loudspeaker noise late at night disturbing residents','Heavy smoke from burning waste near homes'],
+ cause:'Enforcement is complaint-driven with no monitoring at repeat locations, so offenders resume after each warning.',
+ now:['Inspect the source and issue a notice','Stop open burning immediately'],
+ sys:['Install low-cost noise / air monitors at repeat locations','Escalating penalties for repeat offenders','Publish permitted hours and limits'],
+ owner:'Pollution Control Board / Municipal enforcement',kpi:'Repeat violations per source'},
+toilet:{label:'Public toilets',dept:'Sanitation',sla:3,
+ kw:['toilet','urinal','latrine'],
+ texts:['Public toilet is locked and very dirty','No water in the community toilet'],
+ cause:'Cleaning contracts are not monitored and the water connection to the facility is unreliable.',
+ now:['Clean and reopen the facility','Restore the water supply'],
+ sys:['Link contractor payment to cleanliness ratings (QR feedback)','Dedicated water tank or connection','Daily cleaning checklist'],
+ owner:'Sanitation Dept',kpi:'Cleanliness rating; days closed per month'},
+park:{label:'Parks / public spaces',dept:'Horticulture',sla:10,
+ kw:['park','garden','playground','bench','public space'],
+ texts:['Park is not maintained, broken swings and overgrown grass','Garden lights are off after sunset'],
+ cause:'Maintenance is reactive; there is no schedule or asset register for equipment and lighting.',
+ now:['Repair broken equipment and cut the grass'],
+ sys:['Maintenance calendar per park','Asset register for equipment','Resident park committees'],
+ owner:'Horticulture / Parks',kpi:'% of parks meeting the condition checklist'},
+transport:{label:'Public transport / traffic',dept:'Transport',sla:7,
+ kw:['bus stop','bus service','bus ','traffic','signal','parking','transport','auto rickshaw'],
+ texts:['Buses on our route are very irregular','Traffic signal not working at the junction','Illegal parking blocking the road daily'],
+ cause:'Route schedules and signal maintenance are not tracked against complaints, and illegal parking persists without enforcement at hotspots.',
+ now:['Fix the signal or deploy traffic personnel at peak hours'],
+ sys:['Publish and monitor bus schedules (GPS)','Signal maintenance contract with an uptime SLA','Targeted parking enforcement at hotspots'],
+ owner:'Transport / Traffic Police',kpi:'Signal uptime %; bus punctuality %'},
+education:{label:'Schools / education',dept:'Education',sla:8,
+ kw:['school','teacher','scholarship','mid-day meal','classroom','student'],
+ texts:['Teacher is absent for many days in the government school','Mid-day meal is not served regularly'],
+ cause:'Vacancies and attendance gaps are not tracked school-wise, and meal supply delays recur every month.',
+ now:['Deploy a substitute teacher','Check the meal supply for the school this week'],
+ sys:['Teacher attendance dashboard','Fill vacancies by cluster','Meal supply tracking with delivery confirmation'],
+ owner:'Education Dept',kpi:'Teacher availability %; meal days served %'},
+welfare:{label:'Pension / welfare schemes',dept:'Social Welfare',sla:15,
+ kw:['pension','scheme','subsidy','welfare','benefit','widow'],
+ texts:['Pension not received for three months','Applied for a welfare scheme, no response for weeks'],
+ cause:'Applications stall at verification stages with no status visibility, and beneficiary data mismatches cause payment failures.',
+ now:['Trace the application and clear the pending stage'],
+ sys:['SMS status tracking at every stage','Auto-flag payment failures and resolve within a set time','Annual beneficiary data cleaning'],
+ owner:'Social Welfare Dept',kpi:'Average days to sanction; payment failure rate'},
+land_records:{label:'Land / property records & certificates',dept:'Revenue',sla:15,
+ kw:['land record','mutation','khasra','khatauni','property tax','certificate','patta','registry'],
+ texts:['Land mutation pending for months','Income certificate not issued despite applying'],
+ cause:'Multi-stage approvals without time limits and repeated document demands create queues; delays recur at the same desks.',
+ now:['Escalate the pending file to the competent officer'],
+ sys:['Statutory timelines per service with auto-escalation','Single-window document verification','Publish pendency by office'],
+ owner:'Revenue Dept',kpi:'% of services delivered within the statutory time'},
+corruption:{label:'Bribery / staff misconduct',dept:'Vigilance',sla:10,
+ kw:['bribe','bribery','corrupt','demanded money','misbehav','rude'],
+ texts:['An official demanded money to process my application','Staff behaved rudely at the counter'],
+ cause:'Discretion without transparency and no anonymous feedback channel allow repeat misconduct at the same desks.',
+ now:['Refer to the vigilance cell for a confidential inquiry'],
+ sys:['Digitise the service to reduce in-person touchpoints','Counter-level feedback (QR) and staff rotation','Protect complainants from retaliation'],
+ owner:'Vigilance / Department head',kpi:'Misconduct complaints per office'},
+safety:{label:'Public safety (non-emergency)',dept:'Police',sla:5,
+ kw:['theft','unsafe','crime','eve teasing','harassment','suspicious','police'],
+ texts:['Frequent theft in our lane at night','Women feel unsafe walking in the lane at night due to drinking in the street'],
+ cause:'Patrolling is not aligned with complaint hotspots, and poor lighting and blind spots add to the risk.',
+ now:['Increase night patrols in the reported lane','For emergencies, call 112'],
+ sys:['Map complaint hotspots to patrol plans','Fix lighting and blind spots','Hold community policing meetings'],
+ owner:'Police / Ward committee',kpi:'Incidents per 1,000 residents in hotspot wards'},
+other:{label:'Other / unclassified',dept:'General',sla:7,kw:[],texts:['General service complaint'],
+ cause:'Not enough signal in the text to propose a cause — improve category tagging at intake.',
+ now:['Review samples manually'],sys:['Add structured issue-type field at complaint intake'],owner:'Grievance cell',kpi:'% complaints with specific issue code'}
+};
+function classify(text,dept){
+ const t=(text||'').toLowerCase();let best='other',bs=0;
+ for(const k in THEMES){const s=THEMES[k].kw.reduce((a,w)=>a+(t.includes(w)?1:0),0);if(s>bs){bs=s;best=k}}
+ if(bs===0&&dept){const d=dept.toLowerCase();for(const k in THEMES){if(k!=='other'&&(d.includes(THEMES[k].dept.toLowerCase().split(' ')[0]))){return k}}}
+ return best;
+}
+
+/* ---------- demo data ---------- */
+function genDemo(){
+ const r=rng(42),recs=[];
+ const start=new Date('2026-06-01T00:00:00'),end=new Date('2026-11-30T00:00:00'),span=Math.round((end-start)/DAY);
+ const pick=a=>a[Math.floor(r()*a.length)];
+ const add=(w,th,n)=>{
+  const T=THEMES[th],d=new Date(start.getTime()+Math.min(span,Math.max(0,Math.round(n)))*DAY);
+  const dur=Math.max(1,Math.round(T.sla*(0.6+r()*1.2)));
+  const c=new Date(d.getTime()+dur*DAY),open=c>end;
+  recs.push({date:d,ward:'Ward '+w,dept:T.dept,text:pick(T.texts),status:open?'Open':'Closed',closed:open?null:c});
+ };
+ [[4,'water_supply'],[7,'garbage'],[2,'power_cut'],[9,'sewer'],[11,'pothole'],[5,'health'],[3,'ration']].forEach(([w,t])=>{
+  let n=r()*10;while(n<span){add(w,t,n);n+=6+r()*16}
+ });
+ for(let i=0;i<220;i++){const ks=Object.keys(THEMES).filter(k=>k!=='other');add(1+Math.floor(r()*12),pick(ks),r()*span)}
+ for(let n=148;n<span;n+=2+r()*2)add(6,'water_quality',n); // emerging issue
+ recs.sort((a,b)=>a.date-b.date);
+ recs.forEach((x,i)=>x.id='GR-'+(1001+i));
+ return recs;
+}
+
+/* ---------- CSV ---------- */
+function parseCSV(t){const rows=[];let row=[],cur='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}
+  else if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}
+  else cur+=c}
+ if(cur!==''||row.length){row.push(cur);rows.push(row)}
+ return rows.filter(r=>r.some(x=>x.trim()!==''));}
+function pdate(s){s=(s||'').trim();if(!s)return null;
+ let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);
+ const d=new Date(s);return isNaN(d)?null:d;}
+function fromRows(rows){
+ const h=rows[0].map(x=>x.toLowerCase().trim());
+ const find=(...res)=>{for(const re of res){const i=h.findIndex(x=>re.test(x));if(i>=0)return i}return -1};
+ const ic=find(/clos|resolv/),idt=find(/^date$/,/date|filed|created|received|registered/);
+ let id=idt;if(id===ic)id=h.findIndex((x,i)=>/date/.test(x)&&i!==ic);
+ const ia=find(/address|street|landmark/),ilat=find(/^lat/),ilng=find(/^(lng|lon)/);
+ const iw=find(/ward|area|locality|zone|location|village|block/),idp=find(/dept|department|category|type|service/),
+  it=find(/desc|complaint|grievance|text|detail|issue|subject|remark/),is=find(/status/);
+ if(id<0)throw new Error('Could not find a date column (e.g. "date" or "filed_date").');
+ if(it<0&&idp<0)throw new Error('Need a description or department/category column.');
+ const recs=[];let skipped=0;
+ rows.slice(1).forEach((r,i)=>{
+  const d=pdate(r[id]);if(!d){skipped++;return}
+  const text=it>=0?r[it]:r[idp];const c=ic>=0?pdate(r[ic]):null;
+  let st=is>=0?(r[is]||''):(c?'Closed':'Open');
+  recs.push({id:'R'+(i+1),date:d,ward:((iw>=0&&r[iw])||'Unknown').trim(),dept:idp>=0?(r[idp]||'').trim():'',text:text||'',status:st,closed:c,address:ia>=0?(r[ia]||'').trim():'',geo:(ilat>=0&&ilng>=0&&isFinite(parseFloat(r[ilat]))&&isFinite(parseFloat(r[ilng])))?{lat:parseFloat(r[ilat]),lng:parseFloat(r[ilng])}:null});
+ });
+ if(!recs.length)throw new Error('No valid rows found.');
+ recs.sort((a,b)=>a.date-b.date);return {recs,skipped};
+}
+
+/* ---------- analysis ---------- */
+let A=null,AIText='',RuleText='';
+function placesOf(g){const seen=new Set(),out=[];g.forEach(x=>{if(x.address&&!seen.has(x.address)&&out.length<5){seen.add(x.address);out.push({a:x.address,geo:x.geo})}});return out}
+function analyse(recs){
+ recs.forEach(x=>{x.theme=x.theme||classify(x.text,x.dept);x.days=x.closed?Math.max(0,Math.round((x.closed-x.date)/DAY)):null});
+ const maxD=new Date(Math.max(...recs.map(x=>x.date))),minD=new Date(Math.min(...recs.map(x=>x.date)));
+ const groups={};recs.forEach(x=>{const k=x.ward+'|'+x.theme;(groups[k]=groups[k]||[]).push(x)});
+ let repeats=0,failed=0,closedPrev=0;
+ const hot=[];
+ const monthsPrior=Math.max(1,(maxD-minD)/DAY/30-1);
+ const warn=[];
+ for(const k in groups){
+  const g=groups[k].sort((a,b)=>a.date-b.date);let rp=0,ff=0;
+  g.forEach((x,i)=>{if(i>0){const p=g[i-1];
+   if((x.date-p.date)/DAY<=45){rp++;x.repeat=true}
+   if(p.closed){closedPrev++;const gap=(x.date-p.closed)/DAY;if(gap>=0&&gap<=30){ff++;x.failedFix=true}}}});
+  repeats+=rp;failed+=ff;
+  const [ward,theme]=k.split('|');
+  const closed=g.filter(x=>x.days!=null),avg=closed.length?closed.reduce((a,x)=>a+x.days,0)/closed.length:null;
+  const mon={};g.forEach(x=>mon[mk(x.date)]=(mon[mk(x.date)]||0)+1);
+  const peak=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
+  const last=g.filter(x=>(maxD-x.date)/DAY<30).length;
+  const base=(g.length-last)/monthsPrior;
+  hot.push({ward,theme,n:g.length,rp,ff,avg,peak,score:g.length+2*rp,samples:[...new Set(g.map(x=>x.text))].slice(0,3),places:placesOf(g),last,base});
+  if(last>=4&&last>=1.5*Math.max(base,.5))warn.push({ward,theme,last,base});
+ }
+ hot.sort((a,b)=>b.score-a.score);warn.sort((a,b)=>b.last-a.last);
+ const th={};recs.forEach(x=>{const t=th[x.theme]=th[x.theme]||{n:0,rp:0,d:0,dn:0};t.n++;if(x.repeat)t.rp++;if(x.days!=null){t.d+=x.days;t.dn++}});
+ const done=recs.filter(x=>x.days!=null);
+ return {recs,maxD,minD,hot:hot.filter(h=>h.n>=3),warn,th,
+  total:recs.length,repeats,failed,closedPrev,
+  open:recs.filter(x=>x.days==null).length,
+  avg:done.length?done.reduce((a,x)=>a+x.days,0)/done.length:null,
+  wards:[...new Set(recs.map(x=>x.ward))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))};
+}
+
+/* ---------- rendering ---------- */
+function render(){
+ const a=A;$('#results').hidden=false;
+ const ct=a.hot.reduce((s,h)=>s+h.n,0);
+ $('#kpis').innerHTML=[
+  [a.total,'complaints analysed ('+fmt(a.minD)+' → '+fmt(a.maxD)+')'],
+  [pct(a.repeats,a.total)+'%','are repeats (same ward + issue within 45 days)'],
+  [a.closedPrev?pct(a.failed,a.closedPrev)+'%':'n/a','of closures followed by the same complaint within 30 days ("failed fix")'],
+  [a.avg==null?'n/a':a.avg.toFixed(1)+' d','average resolution time'],
+  [a.hot.length,'ward-issue hotspots with 3+ complaints']
+ ].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+
+ const top=a.hot.slice(0,10);
+ $('#hotTbl').innerHTML=`<tr><th>#</th><th>Ward</th><th>Issue</th><th>Complaints</th><th>Repeat</th><th>Failed fix</th><th>Avg days</th><th>Peak</th></tr>`+
+  top.map((h,i)=>`<tr class="hot" data-i="${i}"><td>${i+1}</td><td>${esc(h.ward)}</td><td>${esc(THEMES[h.theme].label)}</td><td>${h.n}</td>
+  <td><span class="tag ${h.rp/h.n>.6?'r':'o'}">${pct(h.rp,h.n)}%</span></td><td>${h.ff}</td><td>${h.avg==null?'–':h.avg.toFixed(1)}</td><td>${h.peak?h.peak[0]:''}</td></tr>
+  <tr class="play" id="pl${i}" hidden><td></td><td colspan="7">${playbook(h)}</td></tr>`).join('');
+ document.querySelectorAll('.hot').forEach(r=>r.onclick=()=>{const p=$('#pl'+r.dataset.i);p.hidden=!p.hidden});
+
+ const ts=Object.entries(a.th).sort((x,y)=>y[1].n-x[1].n),mx=ts[0][1].n;
+ $('#themeBars').innerHTML=ts.map(([k,v])=>`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${esc(THEMES[k].label)}</span><span class="muted">${v.n} · ${pct(v.rp,v.n)}% repeat</span></div><div class="bar"><i style="width:${100*v.n/mx}%"></i></div></div>`).join('');
+
+ // trend
+ const months=[];{let d=new Date(a.minD.getFullYear(),a.minD.getMonth(),1);while(d<=a.maxD){months.push(mk(d));d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+ const t4=ts.slice(0,4).map(x=>x[0]),cols=['#1e3a8a','#b45309','#2563eb','#b91c1c'];
+ const series=t4.map(k=>months.map(m=>a.recs.filter(x=>x.theme===k&&mk(x.date)===m).length));
+ const ymax=Math.max(1,...series.flat()),W=520,H=200,P=28;
+ const X=i=>P+(months.length>1?i*(W-2*P)/(months.length-1):0),Y=v=>H-P-(v/ymax)*(H-2*P);
+ $('#trend').innerHTML=`<svg viewBox="0 0 ${W} ${H+20}" width="100%" role="img" aria-label="Monthly complaints by theme">
+  <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#cbd5db"/><text x="4" y="${P}" font-size="11" fill="#5d6b76">${ymax}</text>
+  ${months.map((m,i)=>`<text x="${X(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#5d6b76">${m.slice(5)}/${m.slice(2,4)}</text>`).join('')}
+  ${series.map((s,j)=>`<polyline fill="none" stroke="${cols[j]}" stroke-width="2.5" points="${s.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`).join('')}
+  </svg><div class="row" style="gap:14px">${t4.map((k,j)=>`<span class="muted"><b style="color:${cols[j]}">●</b> ${esc(THEMES[k].label)}</span>`).join('')}</div>`;
+
+ // heatmap
+ const hc=ts.slice(0,8).map(x=>x[0]);let hm=1;const cell={};
+ a.recs.forEach(x=>{const k=x.ward+'|'+x.theme;cell[k]=(cell[k]||0)+1;if(hc.includes(x.theme))hm=Math.max(hm,cell[k])});
+ $('#heat').innerHTML=`<table><tr><th>Ward</th>${hc.map(k=>`<th>${esc(THEMES[k].label.split(' /')[0])}</th>`).join('')}</tr>`+
+  a.wards.map(w=>`<tr><td>${esc(w)}</td>${hc.map(k=>{const v=cell[w+'|'+k]||0;return `<td style="background:rgba(30,58,138,${v?0.12+0.78*v/hm:0});color:${v/hm>.55?'#fff':'inherit'}">${v||''}</td>`}).join('')}</tr>`).join('')+`</table>`;
+
+ $('#warn').innerHTML=a.warn.length?`<table><tr><th>Ward</th><th>Issue</th><th>Last 30 days</th><th>Usual per 30 days</th><th>Action</th></tr>`+
+  a.warn.map(w=>`<tr><td>${esc(w.ward)}</td><td>${esc(THEMES[w.theme].label)}</td><td><span class="tag r">${w.last}</span></td><td>${w.base.toFixed(1)}</td><td>${esc(THEMES[w.theme].now[0])}</td></tr>`).join('')+`</table>`
+  :'<span class="muted">No abnormal spikes in the latest 30 days.</span>';
+}
+function playbook(h){
+ const T=THEMES[h.theme];
+ const slaTxt=h.avg==null?'':` Average closure takes ${h.avg.toFixed(1)} days${h.avg>T.sla?` (target ≈ ${T.sla})`:''}.`;
+ return `<h3>${esc(h.ward)} · ${esc(T.label)}</h3>
+ <p class="muted" style="margin:0 0 6px"><b>Evidence:</b> ${h.n} complaints, ${pct(h.rp,h.n)}% repeat filings, ${h.ff} filed within 30 days of a closure.${slaTxt} Peak month: ${h.peak?h.peak[0]:'–'}.</p>
+ <p style="margin:0 0 6px"><b>Root-cause hypothesis (verify on ground):</b> ${esc(T.cause)}</p>
+ <b>Immediate</b><ul>${T.now.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <b>Systemic prevention</b><ul>${T.sys.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <p style="margin:0"><b>Owner:</b> ${esc(T.owner)} · <b>KPI:</b> ${esc(T.kpi)}</p>
+ <p class="muted" style="margin:6px 0 0">Sample complaints: ${h.samples.map(esc).join(' | ')}</p>
+ ${h.places&&h.places.length?`<p class="muted" style="margin:6px 0 0"><b>Reported locations:</b> ${h.places.map(p=>esc(p.a)+(p.geo?` (<a href="https://www.google.com/maps?q=${+p.geo.lat},${+p.geo.lng}" target="_blank" rel="noopener">map</a>)`:'')).join(' | ')}</p>`:''}`;
+}
+
+/* ---------- reports ---------- */
+function ruleReport(){
+ const a=A,L=[];
+ L.push(`# Grievance Root-Cause & Prevention Report`,`Period: ${fmt(a.minD)} to ${fmt(a.maxD)} · ${a.total} complaints · ${pct(a.repeats,a.total)}% repeats · failed-fix rate ${a.closedPrev?pct(a.failed,a.closedPrev)+'%':'n/a'}`,'');
+ L.push(`## Key finding`,`A small number of ward–issue pairs generate most repeat complaints. Closing tickets quickly is not preventing recurrence: ${a.closedPrev?pct(a.failed,a.closedPrev)+'% of closures were followed by the same complaint within 30 days.':'add a closed-date column to measure this.'}`,'');
+ L.push(`## Top hotspots`);
+ a.hot.slice(0,5).forEach((h,i)=>{const T=THEMES[h.theme];
+  L.push(`### ${i+1}. ${h.ward} — ${T.label}`,`- Evidence: ${h.n} complaints, ${pct(h.rp,h.n)}% repeat, ${h.ff} failed fixes${h.avg!=null?`, avg ${h.avg.toFixed(1)} days to close`:''}`,`- Root-cause hypothesis: ${T.cause}`,`- Immediate: ${T.now.join('; ')}`,`- Systemic: ${T.sys.join('; ')}`,`- Owner: ${T.owner} · KPI: ${T.kpi}`,...(h.places&&h.places.length?[`- Reported locations: ${h.places.map(p=>p.a).join(' | ')}`]:[]),'')});
+ L.push(`## Early warnings`);
+ if(a.warn.length)a.warn.forEach(w=>L.push(`- ${w.ward} — ${THEMES[w.theme].label}: ${w.last} complaints in last 30 days vs ${w.base.toFixed(1)} usual → ${THEMES[w.theme].now[0]}`));else L.push('- None');
+ L.push('','_Root causes are data-driven hypotheses to be verified by field inspection._');
+ return L.join('\n');
+}
+function mdLite(t){
+ return esc(t).replace(/^#{1,4}\s*(.+)$/gm,'<h4>$1</h4>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[-•]\s+/gm,'• ');
+}
+function showReport(md,label){$('#report').innerHTML=(label?`<div class="muted" style="margin-bottom:6px">${esc(label)}</div>`:'')+mdLite(md)}
+async function aiReport(){
+ const key=$('#key').value.trim();
+ if(!key){$('#report').innerHTML='<div class="err">Open "AI settings" and paste your own Anthropic API key first, or use the rule-based report.</div>';return}
+ const a=A;const btn=$('#btnAI');btn.disabled=true;btn.textContent='Analysing…';
+ const data={period:fmt(a.minD)+' to '+fmt(a.maxD),total:a.total,repeatPct:pct(a.repeats,a.total),failedFixPct:a.closedPrev?pct(a.failed,a.closedPrev):null,avgDays:a.avg&&+a.avg.toFixed(1),
+  hotspots:a.hot.slice(0,6).map(h=>({ward:h.ward,issue:THEMES[h.theme].label,complaints:h.n,repeatPct:pct(h.rp,h.n),failedFixes:h.ff,avgDays:h.avg&&+h.avg.toFixed(1),peakMonth:h.peak&&h.peak[0],sampleTexts:h.samples})),
+  earlyWarnings:a.warn.slice(0,5).map(w=>({ward:w.ward,issue:THEMES[w.theme].label,last30:w.last,usualPer30:+w.base.toFixed(1)}))};
+ const prompt=`You are a public-service grievance analyst. Using ONLY this aggregated data, write a concise root-cause and prevention report.\n\nFor each of the top 4 hotspots give: (1) likely root cause with the evidence from the numbers and what to verify on the ground, (2) one immediate action, (3) one systemic prevention measure, (4) owner and KPI. Then add "Early warnings" and "Cross-cutting insights" (why tickets are closed but complaints return, and one process change at intake/closure). Be specific, avoid generic advice, state uncertainty honestly, max 500 words, plain text with short headings and "-" bullets.\n\nDATA:\n${JSON.stringify(data)}`;
+ try{
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1500,messages:[{role:'user',content:prompt}]})});
+  const j=await res.json();if(!res.ok)throw new Error(j.error&&j.error.message||('HTTP '+res.status));
+  AIText=(j.content||[]).map(c=>c.text||'').join('');showReport(AIText,'AI-generated (Claude) — hypotheses to verify');
+ }catch(e){$('#report').innerHTML='<div class="err">AI request failed: '+esc(e.message)+'. You can still use the rule-based report.</div>'}
+ btn.disabled=false;btn.textContent='Generate AI report (own API key)';
+}
+
+/* ---------- wiring ---------- */
+function run(recs,msg){setTab('officer');A=analyse(recs);AIText='';render();$('#report').innerHTML='<span class="muted">Click a generate button.</span>';
+ $('#loadMsg').innerHTML=`<div class="note" style="margin-top:10px">${esc(msg)}</div>`;
+ showReport(ruleReport(),'Rule-based report (auto-generated)');$('#results').scrollIntoView({behavior:'smooth'})}
+function loadText(t){try{const {recs,skipped}=fromRows(parseCSV(t));run(recs,`Loaded ${recs.length} complaints${skipped?` (${skipped} rows skipped: unreadable date)`:''}.`)}catch(e){$('#loadMsg').innerHTML='<div class="err" style="margin-top:10px">'+esc(e.message)+'</div>'}}
+$('#btnDemo').onclick=()=>{const d=genDemo();run(d,'Loaded '+d.length+' synthetic demo complaints for 12 wards (Jun–Nov 2026). Hotspots and one emerging spike were planted to demonstrate detection.')};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadText(r.result);r.readAsText(f)};
+$('#btnPaste').onclick=()=>loadText($('#paste').value);
+$('#btnRule').onclick=()=>showReport(ruleReport(),'Rule-based report');
+$('#btnAI').onclick=aiReport;
+$('#btnPrint').onclick=()=>window.print();
+function dl(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),500)}
+$('#btnDl').onclick=()=>dl('grievance-report.md',(AIText?AIText+'\n\n---\n\n':'')+ruleReport(),'text/markdown');
+/* ---------- language ---------- */
+const I18N={"en": {"strip": "Prototype for demonstration — not an official government website", "title": "Public Grievance Redressal Portal", "tag": "Register your complaint · Track its status · Help us fix the root cause", "tab_file": "File Complaint", "tab_track": "Track Complaint", "tab_officer": "Officer Dashboard", "lang": "Language", "f_title": "File a complaint", "f_note": "Your name and mobile number are used only to contact you about this complaint. Do not enter Aadhaar, bank or card details. In an emergency, call 112.", "l_ward": "Ward / area", "ph_ward": "e.g. Ward 4", "l_cat": "Type of problem", "cat_auto": "Not sure – detect automatically", "l_addr": "Address of the problem", "h_addr": "(street, colony, house / pole / pipe number)", "ph_addr": "e.g. Lane 3, Shanti Nagar, near water tank", "l_land": "Nearby landmark", "h_opt": "(optional)", "ph_land": "e.g. opposite government school", "l_city": "City / town", "ph_city": "e.g. Bhopal", "l_pin": "PIN code", "h_pin": "(optional, 6 digits)", "ph_pin": "e.g. 462001", "btn_geo": "Use my current location", "l_text": "What is the problem?", "ph_text": "Describe the problem, where it is and how long it has been going on", "btn_submit": "Submit complaint", "demo_note": "Demo note: complaints are saved only in this browser (no server). For real use, connect the form to a shared database or a form tool.", "msg_short": "Please describe the problem in a few more words.", "msg_addr": "Please enter the address of the problem.", "msg_pin": "PIN code must be 6 digits.", "msg_store": "Could not save (browser storage blocked).", "msg_ok": "Registered · Ticket", "msg_note": "Note this ID to track your complaint.", "geo_nosup": "Location not supported on this device.", "geo_get": "Getting location…", "geo_ok": "Location attached ✓", "geo_fail": "Could not get location — please type the address.", "c_count": "{n} complaint(s) saved on this device", "tr_title": "Track your complaint", "ph_tid": "Ticket ID, e.g. GR-LX3K9A", "btn_track": "Track", "tr_note": "Demo: tracking works for complaints filed on this device.", "tr_none": "No complaint found for this ticket ID and mobile number on this device. Please check and try again.", "th_ticket": "Ticket", "th_filed": "Filed on", "th_status": "Status", "th_issue": "Issue", "th_ward": "Ward", "th_addr": "Address", "th_target": "Target resolution", "st_reg": "Registered — awaiting assignment to {d} department", "by": "by {date} ({n} days)", "o_title": "Officer dashboard", "o_note": "Prototype: in a real deployment this view would sit behind officer login.", "o_en": "The analytics and reports below are available in English only.", "btn_analyse": "Analyse submitted complaints", "btn_csv": "Download as CSV", "btn_clear": "Clear", "confirm": "Delete all complaints saved on this device?", "no_c": "No complaints submitted yet.", "foot": "Prototype portal — not an official government website. Analytics by GrievanceIQ. Root causes shown are data-driven <b>hypotheses</b> to be verified on the ground, not conclusions.", "l_name": "Full name", "ph_name": "e.g. Ramesh Kumar", "l_mob": "Mobile number", "ph_mob": "10-digit mobile number", "l_state": "State / Union Territory", "state_ph": "Select state", "l_dist": "District", "ph_dist": "e.g. Bhopal", "h_ward": "(if you know it)", "opt_other": "Other (describe below)", "msg_name": "Please enter your name.", "msg_mob": "Please enter a valid 10-digit mobile number.", "msg_state": "Please select your state.", "msg_dist": "Please enter your district.", "msg_city": "Please enter your city / town.", "tr_mob": "Registered mobile number", "ph_tmob": "10-digit mobile number", "btn_csv_pii": "CSV with contact details", "o_pii": "Name and mobile number are excluded from the analysis and from the AI report. The first CSV button leaves them out; use the contact-details CSV only for follow-up and keep it private.", "ok_title": "Complaint submitted successfully", "ok_ticket": "Ticket ID", "ok_msg": "Please note this ticket ID. You can track your complaint with it and your mobile number.", "sms_label": "SMS to {m}", "sms_text": "Your complaint {id} has been submitted. Expected resolution by {date}. Track it on the portal with this ticket ID and your mobile number.", "sms_demo": "Demo preview — this prototype cannot send real SMS. A live system needs an SMS gateway.", "btn_ok": "OK"}, "hi": {"strip": "प्रदर्शन हेतु प्रोटोटाइप — यह कोई आधिकारिक सरकारी वेबसाइट नहीं है", "title": "लोक शिकायत निवारण पोर्टल", "tag": "शिकायत दर्ज करें · स्थिति देखें · समस्या की जड़ ठीक करने में हमारी मदद करें", "tab_file": "शिकायत दर्ज करें", "tab_track": "शिकायत की स्थिति", "tab_officer": "अधिकारी डैशबोर्ड", "lang": "भाषा", "f_title": "शिकायत दर्ज करें", "f_note": "आपका नाम और मोबाइल नंबर केवल इस शिकायत के संबंध में संपर्क करने के लिए उपयोग होंगे। आधार, बैंक या कार्ड की जानकारी न लिखें। आपातकाल में 112 पर कॉल करें।", "l_ward": "वार्ड / क्षेत्र", "ph_ward": "जैसे: वार्ड 4", "l_cat": "समस्या का प्रकार", "cat_auto": "पता नहीं – अपने आप पहचानें", "l_addr": "समस्या का पता", "h_addr": "(गली, कॉलोनी, मकान / खंभा / पाइप नंबर)", "ph_addr": "जैसे: गली 3, शांति नगर, पानी की टंकी के पास", "l_land": "निकटतम पहचान स्थल", "h_opt": "(वैकल्पिक)", "ph_land": "जैसे: सरकारी स्कूल के सामने", "l_city": "शहर / कस्बा", "ph_city": "जैसे: भोपाल", "l_pin": "पिन कोड", "h_pin": "(वैकल्पिक, 6 अंक)", "ph_pin": "जैसे: 462001", "btn_geo": "मेरा वर्तमान स्थान उपयोग करें", "l_text": "समस्या क्या है?", "ph_text": "समस्या, उसकी जगह और वह कब से है, यह लिखें", "btn_submit": "शिकायत दर्ज करें", "demo_note": "डेमो सूचना: शिकायतें केवल इसी ब्राउज़र में सहेजी जाती हैं (कोई सर्वर नहीं)। वास्तविक उपयोग के लिए फ़ॉर्म को साझा डेटाबेस से जोड़ना होगा।", "msg_short": "कृपया समस्या थोड़ा और विस्तार से लिखें।", "msg_addr": "कृपया समस्या का पता लिखें।", "msg_pin": "पिन कोड 6 अंकों का होना चाहिए।", "msg_store": "सहेजा नहीं जा सका (ब्राउज़र स्टोरेज बंद है)।", "msg_ok": "दर्ज हुई · टिकट", "msg_note": "शिकायत की स्थिति देखने के लिए यह आईडी नोट कर लें।", "geo_nosup": "इस डिवाइस पर स्थान सुविधा उपलब्ध नहीं है।", "geo_get": "स्थान प्राप्त हो रहा है…", "geo_ok": "स्थान जोड़ा गया ✓", "geo_fail": "स्थान नहीं मिला — कृपया पता लिखें।", "c_count": "इस डिवाइस पर {n} शिकायत(ें) सहेजी गई हैं", "tr_title": "अपनी शिकायत की स्थिति देखें", "ph_tid": "टिकट आईडी, जैसे: GR-LX3K9A", "btn_track": "देखें", "tr_note": "डेमो: ट्रैकिंग केवल इसी डिवाइस पर दर्ज शिकायतों के लिए काम करती है।", "tr_none": "इस डिवाइस पर इस टिकट आईडी और मोबाइल नंबर की कोई शिकायत नहीं मिली। कृपया जाँचकर फिर प्रयास करें।", "th_ticket": "टिकट", "th_filed": "दर्ज करने की तिथि", "th_status": "स्थिति", "th_issue": "समस्या", "th_ward": "वार्ड", "th_addr": "पता", "th_target": "समाधान की लक्षित तिथि", "st_reg": "दर्ज — {d} को सौंपे जाने की प्रतीक्षा", "by": "{date} तक ({n} दिन में)", "o_title": "अधिकारी डैशबोर्ड", "o_note": "प्रोटोटाइप: वास्तविक उपयोग में यह पेज अधिकारी लॉगिन के पीछे होगा।", "o_en": "नीचे के विश्लेषण और रिपोर्ट केवल अंग्रेज़ी में उपलब्ध हैं।", "btn_analyse": "दर्ज शिकायतों का विश्लेषण करें", "btn_csv": "CSV डाउनलोड करें", "btn_clear": "मिटाएँ", "confirm": "इस डिवाइस पर सहेजी सभी शिकायतें मिटा दें?", "no_c": "अभी तक कोई शिकायत दर्ज नहीं हुई है।", "foot": "प्रोटोटाइप पोर्टल — यह कोई आधिकारिक सरकारी वेबसाइट नहीं है। विश्लेषण: GrievanceIQ। दिखाए गए मूल कारण डेटा-आधारित <b>अनुमान</b> हैं, जिन्हें मौके पर जाँचना आवश्यक है।", "l_name": "पूरा नाम", "ph_name": "जैसे: रमेश कुमार", "l_mob": "मोबाइल नंबर", "ph_mob": "10 अंकों का मोबाइल नंबर", "l_state": "राज्य / केंद्र शासित प्रदेश", "state_ph": "राज्य चुनें", "l_dist": "जिला", "ph_dist": "जैसे: भोपाल", "h_ward": "(यदि पता हो)", "opt_other": "अन्य (नीचे लिखें)", "msg_name": "कृपया अपना नाम लिखें।", "msg_mob": "कृपया 10 अंकों का सही मोबाइल नंबर लिखें।", "msg_state": "कृपया अपना राज्य चुनें।", "msg_dist": "कृपया अपना जिला लिखें।", "msg_city": "कृपया अपना शहर / कस्बा लिखें।", "tr_mob": "पंजीकृत मोबाइल नंबर", "ph_tmob": "10 अंकों का मोबाइल नंबर", "btn_csv_pii": "संपर्क विवरण सहित CSV", "o_pii": "नाम और मोबाइल नंबर विश्लेषण और AI रिपोर्ट में शामिल नहीं होते। पहला CSV बटन इन्हें शामिल नहीं करता; संपर्क विवरण वाली CSV केवल फॉलो-अप के लिए उपयोग करें और उसे निजी रखें।", "ok_title": "शिकायत सफलतापूर्वक दर्ज हुई", "ok_ticket": "टिकट आईडी", "ok_msg": "कृपया यह टिकट आईडी नोट कर लें। इसी आईडी और अपने मोबाइल नंबर से आप शिकायत की स्थिति देख सकते हैं।", "sms_label": "{m} पर SMS", "sms_text": "आपकी शिकायत {id} दर्ज हो गई है। अनुमानित समाधान {date} तक। पोर्टल पर इस टिकट आईडी और अपने मोबाइल नंबर से स्थिति देखें।", "sms_demo": "डेमो पूर्वावलोकन — यह प्रोटोटाइप असली SMS नहीं भेज सकता। वास्तविक प्रणाली में SMS गेटवे आवश्यक है।", "btn_ok": "ठीक है"}};
+const TH_HI={"water_supply": "पानी की आपूर्ति / दबाव", "water_quality": "पानी की गुणवत्ता / गंदा पानी", "pothole": "गड्ढे / टूटी सड़क", "waterlogging": "जलभराव / बाढ़", "garbage": "कचरा संग्रह", "sewer": "सीवर / नाली का बहाव", "power_cut": "बिजली कटौती / वोल्टेज", "streetlight": "स्ट्रीट लाइट", "ration": "राशन / पीडीएस", "health": "स्वास्थ्य केंद्र सेवाएँ", "encroachment": "अतिक्रमण / अवैध निर्माण", "stray_animals": "आवारा पशु / कुत्ते", "pollution": "शोर / वायु प्रदूषण", "toilet": "सार्वजनिक शौचालय", "park": "पार्क / सार्वजनिक स्थान", "transport": "सार्वजनिक परिवहन / ट्रैफिक", "education": "स्कूल / शिक्षा", "welfare": "पेंशन / कल्याण योजनाएँ", "land_records": "भूमि / संपत्ति रिकॉर्ड और प्रमाण पत्र", "corruption": "रिश्वत / कर्मचारी दुर्व्यवहार", "safety": "सुरक्षा (आपातकालीन नहीं)", "other": "अन्य"};
+const DEPT_HI={"Water": "जल विभाग", "Roads": "सड़क विभाग", "Drainage": "जल निकासी विभाग", "Sanitation": "स्वच्छता विभाग", "Electricity": "बिजली विभाग", "Food & Civil Supplies": "खाद्य एवं नागरिक आपूर्ति विभाग", "Health": "स्वास्थ्य विभाग", "General": "सामान्य विभाग", "Town Planning": "नगर नियोजन विभाग", "Animal Control": "पशु नियंत्रण विभाग", "Pollution Control": "प्रदूषण नियंत्रण विभाग", "Horticulture": "उद्यान विभाग", "Transport": "परिवहन विभाग", "Education": "शिक्षा विभाग", "Social Welfare": "समाज कल्याण विभाग", "Revenue": "राजस्व विभाग", "Vigilance": "सतर्कता विभाग", "Police": "पुलिस विभाग"};
+const STATES=[["Andaman and Nicobar Islands", "अंडमान और निकोबार द्वीप समूह"], ["Andhra Pradesh", "आंध्र प्रदेश"], ["Arunachal Pradesh", "अरुणाचल प्रदेश"], ["Assam", "असम"], ["Bihar", "बिहार"], ["Chandigarh", "चंडीगढ़"], ["Chhattisgarh", "छत्तीसगढ़"], ["Dadra and Nagar Haveli and Daman and Diu", "दादरा और नगर हवेली तथा दमन और दीव"], ["Delhi", "दिल्ली"], ["Goa", "गोवा"], ["Gujarat", "गुजरात"], ["Haryana", "हरियाणा"], ["Himachal Pradesh", "हिमाचल प्रदेश"], ["Jammu and Kashmir", "जम्मू और कश्मीर"], ["Jharkhand", "झारखंड"], ["Karnataka", "कर्नाटक"], ["Kerala", "केरल"], ["Ladakh", "लद्दाख"], ["Lakshadweep", "लक्षद्वीप"], ["Madhya Pradesh", "मध्य प्रदेश"], ["Maharashtra", "महाराष्ट्र"], ["Manipur", "मणिपुर"], ["Meghalaya", "मेघालय"], ["Mizoram", "मिज़ोरम"], ["Nagaland", "नागालैंड"], ["Odisha", "ओडिशा"], ["Puducherry", "पुडुचेरी"], ["Punjab", "पंजाब"], ["Rajasthan", "राजस्थान"], ["Sikkim", "सिक्किम"], ["Tamil Nadu", "तमिलनाडु"], ["Telangana", "तेलंगाना"], ["Tripura", "त्रिपुरा"], ["Uttar Pradesh", "उत्तर प्रदेश"], ["Uttarakhand", "उत्तराखंड"], ["West Bengal", "पश्चिम बंगाल"]];
+let LANG='en';try{LANG=localStorage.getItem('gq_lang')==='hi'?'hi':'en'}catch(e){}
+const t=(k,v)=>{let s=(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+const tl=k=>LANG==='hi'?(TH_HI[k]||TH_HI.other):THEMES[k].label;
+const dl2=d=>LANG==='hi'?(DEPT_HI[d]||d):d;
+/* ---------- tabs & tracking ---------- */
+function setTab(t){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===t));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));window.scrollTo(0,0)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* ---------- citizen complaint form ---------- */
+const LS='grievanceiq_complaints';
+const getC=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
+const setC=a=>{try{localStorage.setItem(LS,JSON.stringify(a));return true}catch(e){return false}};
+function fillForm(){
+ const cur=$('#cCat').value,st=$('#cState').value;
+ $('#cCat').innerHTML='<option value="">'+esc(t('cat_auto'))+'</option>'+Object.keys(THEMES).map(k=>`<option value="${k}">${esc(k==='other'?t('opt_other'):tl(k))}</option>`).join('');
+ $('#cCat').value=cur;
+ $('#cState').innerHTML='<option value="">'+esc(t('state_ph'))+'</option>'+STATES.map(s=>`<option value="${esc(s[0])}">${esc(LANG==='hi'?s[1]:s[0])}</option>`).join('');
+ $('#cState').value=st;
+ $('#wardList').innerHTML=Array.from({length:12},(_,i)=>`<option value="${LANG==='hi'?'वार्ड':'Ward'} ${i+1}">`).join('');
+}
+const cCount=()=>{$('#cCount').textContent=t('c_count',{n:getC().length})};
+function applyLang(){
+ document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+ document.querySelectorAll('[data-i18n-html]').forEach(e=>e.innerHTML=t(e.dataset.i18nHtml));
+ document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+ $('#lang').value=LANG;fillForm();cCount();
+ $('#cMsg').innerHTML='';$('#tOut').innerHTML='';$('#geoMsg').textContent='';
+}
+$('#lang').onchange=e=>{LANG=e.target.value==='hi'?'hi':'en';try{localStorage.setItem('gq_lang',LANG)}catch(x){}applyLang()};
+fillForm();cCount();
+$('#cForm').onsubmit=e=>{e.preventDefault();
+ const v=id=>$('#'+id).value.trim();
+ const bad=k=>{$('#cMsg').innerHTML='<span class="err">'+esc(t(k))+'</span>'};
+ let mobile=v('cMob').replace(/[\s-]/g,'');if(/^(\+91|91|0)\d{10}$/.test(mobile))mobile=mobile.slice(-10);
+ const name=v('cName'),state=$('#cState').value,district=v('cDist'),city=v('cCity'),pin=v('cPin'),addr=v('cAddr'),land=v('cLand'),text=v('cText'),cat=$('#cCat').value;
+ let ward=v('cWard').replace(/^वार्ड\s*/,'Ward ');
+ if(name.length<2)return bad('msg_name');
+ if(!/^[6-9]\d{9}$/.test(mobile))return bad('msg_mob');
+ if(!state)return bad('msg_state');
+ if(!district)return bad('msg_dist');
+ if(!city)return bad('msg_city');
+ if(!/^\d{6}$/.test(pin))return bad('msg_pin');
+ if(addr.length<5)return bad('msg_addr');
+ if(text.length<10)return bad('msg_short');
+ if(!ward)ward=city+' – PIN '+pin;
+ const theme=cat||classify(text,'');
+ const address=[addr,land,city,district,state,pin].filter(Boolean).join(', ');
+ const c={id:'GR-'+Date.now().toString(36).toUpperCase(),date:new Date().toLocaleDateString('en-CA'),ward,dept:THEMES[theme].dept,text,theme,address,geo:GEO,name,mobile,state,district,city,pin,land};
+ const all=getC();all.push(c);
+ if(!setC(all))return bad('msg_store');
+ $('#cMsg').innerHTML='<span class="okline">'+TICK+esc(t('ok_title'))+' · '+esc(c.id)+'</span>';showOk(c);
+ $('#cText').value='';$('#cAddr').value='';$('#cLand').value='';GEO=null;$('#geoMsg').textContent='';cCount();
+};
+const TICK='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#15803d"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function showOk(c){
+ const T=THEMES[c.theme]||THEMES.other,due=new Date(new Date(c.date+'T00:00:00').getTime()+T.sla*DAY).toLocaleDateString('en-CA');
+ const masked=c.mobile.slice(0,2)+'XXXXX'+c.mobile.slice(-3);
+ $('#okId').textContent=c.id;
+ $('#smsLabel').textContent=t('sms_label',{m:'+91 '+masked});
+ $('#smsBody').textContent=t('sms_text',{id:c.id,date:due});
+ $('#okModal').hidden=false;$('#okBtn').focus();
+}
+const closeOk=()=>{$('#okModal').hidden=true;$('#cName').focus()};
+$('#okBtn').onclick=closeOk;
+$('#okModal').onclick=e=>{if(e.target.id==='okModal')closeOk()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#okModal').hidden)closeOk()});
+let GEO=null;
+$('#btnGeo').onclick=()=>{
+ if(!navigator.geolocation){$('#geoMsg').textContent=t('geo_nosup');return}
+ $('#geoMsg').textContent=t('geo_get');
+ navigator.geolocation.getCurrentPosition(p=>{GEO={lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5)};$('#geoMsg').textContent=t('geo_ok')},
+  ()=>{$('#geoMsg').textContent=t('geo_fail')},{timeout:10000});
+};
+$('#tForm').onsubmit=e=>{e.preventDefault();
+ const id=$('#tId').value.trim().toUpperCase();
+ let mob=$('#tMob').value.replace(/[\s-]/g,'');if(/^(\+91|91|0)\d{10}$/.test(mob))mob=mob.slice(-10);
+ const c=getC().find(x=>x.id===id&&x.mobile===mob);
+ if(!c){$('#tOut').innerHTML='<div class="err">'+esc(t('tr_none'))+'</div>';return}
+ const T=THEMES[c.theme]||THEMES.other,due=new Date(new Date(c.date+'T00:00:00').getTime()+T.sla*DAY).toLocaleDateString('en-CA');
+ const row=(k,v)=>`<tr><th>${esc(t(k))}</th><td>${v}</td></tr>`;
+ $('#tOut').innerHTML='<table>'+row('th_ticket',esc(c.id))+row('th_filed',esc(c.date))+row('th_status','<span class="tag g okline">'+TICK+esc(t('st_reg',{d:dl2(T.dept)}))+'</span>')+row('th_issue',esc(tl(c.theme in THEMES?c.theme:'other')))+row('th_ward',esc(LANG==='hi'?c.ward.replace(/^Ward /,'वार्ड '):c.ward))+row('th_addr',esc(c.address||''))+row('th_target',esc(t('by',{date:due,n:T.sla})))+'</table>'};
+$('#btnAnalyseMine').onclick=()=>{const c=getC();if(!c.length){$('#loadMsg').innerHTML='<div class="err" style="margin-top:10px">'+esc(t('no_c'))+'</div>';return}
+ run(c.map(x=>({id:x.id,date:new Date(x.date+'T00:00:00'),ward:x.ward,dept:x.dept,text:x.text,status:'Open',closed:null,theme:x.theme,address:x.address,geo:x.geo})),`Analysing ${c.length} complaint(s) submitted through the form on this device.`)};
+const csvOut=pii=>{const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+ const head=['date','ticket','ward',...(pii?['name','mobile']:[]),'state','district','city','pincode','address','landmark','latitude','longitude','category','department','description','status','closed_date'];
+ const rows=getC().map(x=>[x.date,x.id,x.ward,...(pii?[x.name,x.mobile]:[]),x.state||'',x.district||'',x.city||'',x.pin||'',x.address||'',x.land||'',x.geo?x.geo.lat:'',x.geo?x.geo.lng:'',(THEMES[x.theme]||THEMES.other).label,x.dept,x.text,'Open',''].map(q).join(','));
+ dl(pii?'submitted-complaints-with-contacts.csv':'submitted-complaints.csv',head.join(',')+'\n'+rows.join('\n'),'text/csv')};
+$('#btnCsvMine').onclick=()=>csvOut(false);
+$('#btnCsvPii').onclick=()=>csvOut(true);
+$('#btnClearMine').onclick=()=>{if(confirm(t('confirm'))){setC([]);cCount()}};
+$('#btnSample').onclick=()=>dl('grievance-template.csv','date,ward,department,description,status,closed_date\n2026-10-02,Ward 4,Water,No water supply for 3 days,Closed,2026-10-05\n2026-10-20,Ward 4,Water,Low water pressure again,Open,\n','text/csv');
+applyLang();
+</script>
+</body>
+</html>
