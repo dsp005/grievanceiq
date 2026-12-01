@@ -54,3 +54,52 @@ Privacy: Analysis aur AI report mein naam aur mobile number shamil nahi kiye jaa
 Vercel Deployment: Kyunki yeh static index.html hai, isko GitHub repo mein daal kar ya folder upload karke Vercel par bina build command ke aasani se host kiya ja sakta hai.
 
 Current Limitations: Data sirf usi browser/device ke localStorage mein rehta hai (doosre device par shared nahi hota), aur SMS bhejne ke liye real SMS gateway abhi connected nahi hai.
+
+
+
+
+
+
+# Public Grievance Redressal Portal – GrievanceIQ
+
+A bilingual (English & Hindi) prototype web portal for citizens to register civic complaints, track resolution status, and help authorities identify chronic hotspots and systemic root causes.
+
+> **Disclaimer:** This is a prototype built for demonstration purposes and is not an official government website.
+
+## Live Demo
+🔗 **https://grievanceiq-sable.vercel.app/**
+
+---
+
+## Key Features
+
+### 1. Citizen Portal
+* **Bilingual Interface:** Instant switch between **English** and **हिन्दी (Hindi)**.
+* **Complaint Filing:** Easy form with auto-category detection across 20+ civic issue themes (Water Supply, Roads/Potholes, Sanitation, Electricity, Healthcare, etc.), PIN code validation, and GPS location tagging.
+* **Instant Ticket & Tracking:** Generates a unique Ticket ID (`GR-...`) with a simulated SMS confirmation and allows real-time status tracking using Ticket ID and mobile number.
+
+### 2. Officer Analytics Dashboard
+* **Hotspot & Repeat Detection:** Identifies chronic ward–issue clusters where complaints recur within 45 days and tracks "failed fixes" (re-opened issues within 30 days of closure).
+* **Visual Insights:** Interactive KPI cards, issue theme breakdown bars, monthly trend charts, and a Ward × Issue heatmap.
+* **Early-Warning Signals:** Flags emerging spikes in the last 30 days compared to historical baselines before they become chronic issues.
+* **Data Import & Export:** Built-in synthetic dataset (12 wards), CSV upload/paste support with auto-column detection, and privacy-safe CSV exports (excluding personal contact details by default).
+
+### 3. Root-Cause & Prevention Reports
+* **Rule-Based Playbooks:** Generates actionable immediate steps, systemic prevention measures, department owners, and KPIs for every hotspot.
+* **Optional AI Analysis:** Supports client-side integration with the Anthropic Claude API (bring-your-own-key) to synthesize aggregated patterns into an executive report.
+* **Export:** Download reports in Markdown (`.md`) or print/save directly as a PDF.
+
+---
+
+## Tech Stack
+* **Frontend:** Vanilla HTML5, CSS3 (Responsive Grid/Flexbox, Print Stylesheet), and JavaScript (ES6+)
+* **Storage:** Browser `localStorage` (zero-backend architecture; all analysis runs locally in the browser)
+* **Deployment:** Vercel
+
+---
+
+## Getting Started
+
+1. Clone or download this repository:
+   ```bash
+   git clone [https://github.com/](https://github.com/)<your-username>/<your-repo-name>.git
