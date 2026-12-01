@@ -1,105 +1,78 @@
-# grievanceiq
-1. Project Overview
-Naam: Public Grievance Redressal Portal – GrievanceIQ
+# GrievanceIQ – Grievance Root-Cause Intelligence & Repeat-Complaint Prevention
 
-Maqsad: Nagrikon (citizens) ko aasani se shikayat (complaint) darj karne aur uski status track karne ki suvidha dena, saath hi adhikariyon (officers) ko repeat hone wali samasyaon aur unki root cause (mool kaaran) pehchanne mein madad karna.
+A prototype public-grievance portal. Citizens file and track complaints; officers see **which complaints keep coming back, why, and how to stop them**.
 
-Language Support: Poora user interface English aur हिन्दी (Hindi) dono mein switch ho sakta hai (gq_lang ke zariye save hota hai).
+> Prototype for demonstration. It is not an official government website and has no connection to any government body.
 
-Architecture: Yeh ek single-file client-side web application hai (index.html), jisme HTML, CSS, aur JavaScript ek saath hain. Abhi isme koi backend server nahi hai—data browser ke localStorage mein save hota hai.
+## The problem
 
-2. Citizen Side (Nagrik Portal)
-File Complaint Tab:
+Complaints are often closed quickly but come back a few days later, because the fix treated the symptom (a tanker, a patch, a re-fuse) and not the cause. The challenge: use AI and technology to **identify recurring grievance patterns, uncover underlying service-delivery issues and prevent complaints from recurring**.
 
-Naam, 10-digit mobile number (Indian format 6–9 se shuru hone wale numbers ke liye validation), State/UT, District, City, PIN code (6-digit), Address, Landmark, aur optional Ward/Area liya jata hai.
+## How the project answers it
 
-GPS Location (Use my current location): Browser geolocation se latitude aur longitude attach karne ka option hai.
+| Challenge requirement | What GrievanceIQ does |
+|---|---|
+| Identify recurring grievance patterns | Detects **repeat complaints** (same ward + issue within 45 days) and **failed fixes** (same complaint within 30 days after a closure); ranks ward–issue **hotspots**; heatmap and monthly trends |
+| Uncover underlying service-delivery issues | Classifies each complaint into one of 22 issue themes and gives a data-backed **root-cause hypothesis** for each hotspot (e.g. ageing pipelines, transformer overload, missed collection routes) |
+| Prevent complaints from recurring | **Early-warning signals** (a ward–issue pair running well above its baseline), plus an **immediate action, a systemic fix, an owner and a KPI** for every hotspot |
+| Use AI | Optional AI report (Claude) written from aggregated statistics only; works without AI through a rule-based engine |
 
-22 Issue Themes & Auto-Classification: Water supply, water quality, pothole, waterlogging, garbage, sewer, power cut, streetlight, ration, health, encroachment, stray animals, pollution, toilet, park, transport, education, welfare, land records, corruption, safety, aur other—agar user category na chune toh description ke keywords se system khud theme detect karta hai.
+## Features
 
-Ticket & SMS Preview: Submit karne par unique Ticket ID (GR-...) banti hai, SLA ke hisaab se target resolution date calculate hoti hai, aur ek simulated SMS preview modal khulta hai.
+- **File a complaint** (English / हिन्दी): name, mobile, state, district, city, PIN, address, landmark, ward, optional GPS, 22 problem types, description. A tick confirmation and an SMS-style preview are shown.
+- **Track a complaint** with the ticket ID and the registered mobile number.
+- **Officer dashboard**: load demo data or upload/paste a CSV; KPIs, hotspots with playbooks, trends, heatmap, early warnings, downloadable report.
 
-Track Complaint Tab:
+## Run it
 
-Ticket ID aur registered mobile number daalne par us device mein save complaint ki status, department, address, aur target resolution date dikhti hai.
+No build step.
 
-3. Officer Dashboard & Analytics
-Data Sources:
+```bash
+# open index.html in a browser, or serve the folder
+python3 -m http.server 8000     # then visit http://localhost:8000
+```
 
-Device par submit hui complaints ka analysis.
+## Tests
 
-Built-in synthetic demo dataset (12 wards, June–November 2026 ke basis par generate hota hai).
+The analysis logic (`logic.js`) has no DOM code, so it is unit-tested with Node's built-in test runner (Node 18+).
 
-CSV file upload ya CSV text paste karne ka option (date, ward, department, description, status, closed_date jaise columns auto-detect hote hain).
+```bash
+npm test
+npm run lint
+```
 
-Key Metrics & Charts:
+The tests cover theme classification, CSV and date parsing, column auto-detection and error messages, repeat and failed-fix rules, hotspot ranking, early-warning spikes, the demo data and the report. A GitHub Actions workflow (`.github/workflows/test.yml`) runs them on every push.
 
-KPI Cards: Total complaints aur date range, repeat rate (same ward + issue 45 din ke andar), "failed fix" rate (closure ke 30 din ke andar wahi complaint aana), average resolution days, aur 3+ complaints wale hotspots.
+## Project structure
 
-Chronic Hotspots Table: Repeat filings aur volume ke hisaab se rank karta hai. Kisi bhi row par click karne par Root-cause hypothesis, Immediate actions, Systemic prevention, Owner, KPI, sample complaints, aur reported locations ka playbook khulta hai.
+```
+index.html      page structure (no inline scripts)
+style.css       styles
+logic.js        pure analysis logic (classify, parse CSV, repeat detection, hotspots, report)
+i18n.js         English / Hindi text, Hindi issue names, list of states
+app.js          user interface and event handling
+tests/          unit tests
+vercel.json     security headers for Vercel
+```
 
-Visualizations: Issue themes ke progress bars, top 4 themes ka monthly SVG trend line chart, aur Ward × Issue heatmap.
+## Deploy
 
-Early-Warning Signals: Pichhle 30 dinon ki complaints ko pehle ke baseline se compare karke achanak badhne wale issues dikhata hai.
+- **Vercel**: import the GitHub repo, Framework Preset *Other*, leave build and output settings empty, Deploy.
+- **GitHub Pages**: Settings → Pages → deploy from the `main` branch, root folder.
 
-Reports & Privacy:
+## Privacy and security
 
-Rule-based report aur AI report (user apni Anthropic API key daal kar generate kar sakta hai; key page memory mein hi rehti hai).
+- All analysis runs in the browser. Complaints are stored only in the visitor's own browser (`localStorage`); there is no server or database.
+- Name and mobile number are never part of the analysis or the AI report. The standard CSV export leaves them out; a separate contact-details export exists for follow-up.
+- Strict Content-Security-Policy (no inline scripts, network access only to `api.anthropic.com` for the optional AI report), all user text is HTML-escaped before display, input is validated (mobile, PIN, address, length), no cookies, and the optional API key is typed at runtime and never saved.
+- The form warns users not to enter Aadhaar, bank or card details, and shows the 112 emergency number.
 
-Report ko .md mein download ya print/PDF save karne ka option.
+## Limitations
 
-Privacy: Analysis aur AI report mein naam aur mobile number shamil nahi kiye jaate; normal CSV export mein bhi contact details nahi aati, jabki alag se "CSV with contact details" button diya gaya hai.
+- No shared backend yet, so complaints filed on one device are not visible on another; officer login and real SMS delivery would need a server and an SMS gateway.
+- Root causes are rule-based, data-driven **hypotheses** to verify on the ground. They are not conclusions.
+- Demo data is synthetic.
 
-4. Deployment & Limitations
-Vercel Deployment: Kyunki yeh static index.html hai, isko GitHub repo mein daal kar ya folder upload karke Vercel par bina build command ke aasani se host kiya ja sakta hai.
+## AI usage
 
-Current Limitations: Data sirf usi browser/device ke localStorage mein rehta hai (doosre device par shared nahi hota), aur SMS bhejne ke liye real SMS gateway abhi connected nahi hai.
-
-
-
-
-
-
-# Public Grievance Redressal Portal – GrievanceIQ
-
-A bilingual (English & Hindi) prototype web portal for citizens to register civic complaints, track resolution status, and help authorities identify chronic hotspots and systemic root causes.
-
-> **Disclaimer:** This is a prototype built for demonstration purposes and is not an official government website.
-
-## Live Demo
-🔗 **https://grievanceiq-sable.vercel.app/**
-
----
-
-## Key Features
-
-### 1. Citizen Portal
-* **Bilingual Interface:** Instant switch between **English** and **हिन्दी (Hindi)**.
-* **Complaint Filing:** Easy form with auto-category detection across 20+ civic issue themes (Water Supply, Roads/Potholes, Sanitation, Electricity, Healthcare, etc.), PIN code validation, and GPS location tagging.
-* **Instant Ticket & Tracking:** Generates a unique Ticket ID (`GR-...`) with a simulated SMS confirmation and allows real-time status tracking using Ticket ID and mobile number.
-
-### 2. Officer Analytics Dashboard
-* **Hotspot & Repeat Detection:** Identifies chronic ward–issue clusters where complaints recur within 45 days and tracks "failed fixes" (re-opened issues within 30 days of closure).
-* **Visual Insights:** Interactive KPI cards, issue theme breakdown bars, monthly trend charts, and a Ward × Issue heatmap.
-* **Early-Warning Signals:** Flags emerging spikes in the last 30 days compared to historical baselines before they become chronic issues.
-* **Data Import & Export:** Built-in synthetic dataset (12 wards), CSV upload/paste support with auto-column detection, and privacy-safe CSV exports (excluding personal contact details by default).
-
-### 3. Root-Cause & Prevention Reports
-* **Rule-Based Playbooks:** Generates actionable immediate steps, systemic prevention measures, department owners, and KPIs for every hotspot.
-* **Optional AI Analysis:** Supports client-side integration with the Anthropic Claude API (bring-your-own-key) to synthesize aggregated patterns into an executive report.
-* **Export:** Download reports in Markdown (`.md`) or print/save directly as a PDF.
-
----
-
-## Tech Stack
-* **Frontend:** Vanilla HTML5, CSS3 (Responsive Grid/Flexbox, Print Stylesheet), and JavaScript (ES6+)
-* **Storage:** Browser `localStorage` (zero-backend architecture; all analysis runs locally in the browser)
-* **Deployment:** Vercel
-
----
-
-## Getting Started
-
-1. Clone or download this repository:
-   ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/<your-repo-name>.git
+This project was designed and generated with AI assistance (Claude) through prompts. The optional in-app AI report also uses Claude and receives only aggregated statistics and a few sample complaint texts.

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Public grievance portal prototype that finds repeat complaints, their likely root causes and ways to prevent them.">
+<title>Public Grievance Redressal Portal (Prototype) – GrievanceIQ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="strip" data-i18n="strip">Prototype for demonstration — not an official government website</div>
+<header><div class="wrap">
+<h1 data-i18n="title">Public Grievance Redressal Portal</h1>
+<p data-i18n="tag">Register your complaint · Track its status · Help us fix the root cause</p>
+</div>
+<nav class="wrap tabs" aria-label="Main sections">
+<button type="button" data-tab="file" class="on" data-i18n="tab_file">File Complaint</button>
+<button type="button" data-tab="track" data-i18n="tab_track">Track Complaint</button>
+<button type="button" data-tab="officer" data-i18n="tab_officer">Officer Dashboard</button>
+<span class="langsel"><label for="lang" class="sr" data-i18n="lang">Language</label>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option></select></span>
+</nav></header>
+
+<main class="wrap">
+
+<section class="card view on" data-view="file" id="formCard">
+<h2 data-i18n="f_title">File a complaint</h2>
+<p class="muted" style="margin:0 0 10px" data-i18n="f_note">Your name and mobile number are used only to contact you about this complaint. Do not enter Aadhaar, bank or card details. In an emergency, call 112.</p>
+<form id="cForm" class="grid2" style="align-items:start" autocomplete="on">
+<div><label for="cName"><b data-i18n="l_name">Full name</b></label>
+<input type="text" id="cName" autocomplete="name" data-i18n-ph="ph_name" placeholder="e.g. Ramesh Kumar" required></div>
+<div><label for="cMob"><b data-i18n="l_mob">Mobile number</b></label>
+<input type="tel" id="cMob" inputmode="numeric" autocomplete="tel" maxlength="14" data-i18n-ph="ph_mob" placeholder="10-digit mobile number" required></div>
+<div><label for="cState"><b data-i18n="l_state">State / Union Territory</b></label>
+<select id="cState" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:#fff" required></select></div>
+<div><label for="cDist"><b data-i18n="l_dist">District</b></label>
+<input type="text" id="cDist" data-i18n-ph="ph_dist" placeholder="e.g. Bhopal" required></div>
+<div><label for="cCity"><b data-i18n="l_city">City / town</b></label>
+<input type="text" id="cCity" data-i18n-ph="ph_city" placeholder="e.g. Bhopal" required></div>
+<div><label for="cPin"><b data-i18n="l_pin">PIN code</b></label>
+<input type="text" id="cPin" inputmode="numeric" maxlength="6" data-i18n-ph="ph_pin" placeholder="e.g. 462001" required></div>
+<div style="grid-column:1/-1"><label for="cAddr"><b data-i18n="l_addr">Address of the problem</b> <span class="muted" data-i18n="h_addr">(street, colony, house / pole / pipe number)</span></label>
+<input type="text" id="cAddr" data-i18n-ph="ph_addr" placeholder="e.g. Lane 3, Shanti Nagar, near water tank" required></div>
+<div><label for="cLand"><b data-i18n="l_land">Nearby landmark</b> <span class="muted" data-i18n="h_opt">(optional)</span></label>
+<input type="text" id="cLand" data-i18n-ph="ph_land" placeholder="e.g. opposite government school"></div>
+<div><label for="cWard"><b data-i18n="l_ward">Ward / locality</b> <span class="muted" data-i18n="h_ward">(if you know it)</span></label>
+<input type="text" id="cWard" list="wardList" data-i18n-ph="ph_ward" placeholder="e.g. Ward 4">
+<datalist id="wardList"></datalist></div>
+<div class="row" style="grid-column:1/-1"><button type="button" class="sec" id="btnGeo" data-i18n="btn_geo">Use my current location</button><span class="muted" id="geoMsg"></span></div>
+<div style="grid-column:1/-1"><label for="cCat"><b data-i18n="l_cat">Type of problem</b></label>
+<select id="cCat" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;background:#fff"></select></div>
+<div style="grid-column:1/-1"><label for="cText"><b data-i18n="l_text">What is the problem?</b></label>
+<textarea id="cText" style="min-height:100px;font-family:inherit;font-size:15px" data-i18n-ph="ph_text" placeholder="Describe the problem, where it is and how long it has been going on" required></textarea></div>
+<div style="grid-column:1/-1" class="row"><button type="submit" data-i18n="btn_submit">Submit complaint</button><span id="cMsg" aria-live="polite"></span></div>
+</form>
+<p class="muted" style="margin:12px 0 0" data-i18n="demo_note">Demo note: complaints are saved only in this browser (no server). For real use, connect the form to a shared database or a form tool.</p>
+</section>
+
+<section class="card view" data-view="track" id="trackCard">
+<h2 data-i18n="tr_title">Track your complaint</h2>
+<form id="tForm" class="row"><input type="text" id="tId" data-i18n-ph="ph_tid" placeholder="Ticket ID, e.g. GR-LX3K9A" style="max-width:260px" required>
+<input type="tel" id="tMob" inputmode="numeric" maxlength="14" data-i18n-ph="ph_tmob" placeholder="10-digit mobile number" style="max-width:240px" required>
+<button type="submit" data-i18n="btn_track">Track</button></form>
+<div id="tOut" style="margin-top:12px"></div>
+<p class="muted" style="margin:8px 0 0" data-i18n="tr_note">Demo: tracking works for complaints filed on this device.</p>
+</section>
+
+<section class="card noprint view" data-view="officer" id="dataCard">
+<h2 data-i18n="o_title">Officer dashboard</h2>
+<p class="note" style="margin:0 0 6px" data-i18n="o_note">Prototype: in a real deployment this view would sit behind officer login.</p>
+<p class="note" style="margin:0 0 6px" data-i18n="o_pii">Name and mobile number are excluded from the analysis and from the AI report. The first CSV button leaves them out; use the contact-details CSV only for follow-up and keep it private.</p>
+<p class="note" style="margin:0 0 10px" data-i18n="o_en">The analytics and reports below are available in English only.</p>
+<div class="row" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+<span class="muted" id="cCount"></span>
+<button class="sec" id="btnAnalyseMine" data-i18n="btn_analyse">Analyse submitted complaints</button>
+<button class="sec" id="btnCsvMine" data-i18n="btn_csv">Download as CSV</button>
+<button class="sec" id="btnCsvPii" data-i18n="btn_csv_pii">CSV with contact details</button>
+<button class="sec" id="btnClearMine" data-i18n="btn_clear">Clear</button>
+</div>
+<div class="row">
+<button id="btnDemo">Load demo data (synthetic complaints)</button>
+<label class="btn sec" style="cursor:pointer">Upload CSV<input id="file" type="file" accept=".csv,text/csv" hidden></label>
+<button class="sec" id="btnSample">Download CSV template</button>
+</div>
+<details style="margin-top:10px"><summary>…or paste CSV text</summary>
+<textarea id="paste" placeholder="date,ward,department,description,status,closed_date&#10;2026-10-02,Ward 4,Water,No water supply for 3 days,Closed,2026-10-05"></textarea>
+<div style="margin-top:6px"><button id="btnPaste" class="sec">Analyse pasted data</button></div>
+</details>
+<p class="muted" style="margin:10px 0 0">Columns are auto-detected: date, ward/area, department/category, description, status, closed/resolved date (the last two are optional but unlock "failed-fix" detection). All analysis runs in your browser — nothing is uploaded anywhere. Demo data is synthetic.</p>
+<div id="loadMsg"></div>
+</section>
+
+<div id="results" class="view" data-view="officer" hidden>
+
+<section>
+<div class="kpis" id="kpis"></div>
+</section>
+
+<section class="card">
+<h2>2 · Chronic hotspots — where the same complaint keeps coming back</h2>
+<p class="muted">Ranked by volume + repeat filings (same ward &amp; issue within 45 days). Click a row for the root-cause hypothesis and prevention playbook.</p>
+<div style="overflow:auto"><table id="hotTbl"></table></div>
+</section>
+
+<section class="grid2">
+<div class="card"><h2>Issue themes</h2><div id="themeBars"></div></div>
+<div class="card"><h2>Monthly trend (top 4 themes)</h2><div id="trend"></div></div>
+</section>
+
+<section class="card heat">
+<h2>Ward × issue heatmap</h2>
+<div id="heat"></div>
+</section>
+
+<section class="card">
+<h2>3 · Early-warning signals</h2>
+<p class="muted">Ward + issue pairs where the last 30 days run well above their own earlier baseline — fix these <i>before</i> they become repeat complaints.</p>
+<div id="warn"></div>
+</section>
+
+<section class="card">
+<h2>4 · Root-cause &amp; prevention report</h2>
+<div class="row noprint">
+<button id="btnRule">Generate rule-based report</button>
+<button id="btnAI" class="sec">Generate AI report (own API key)</button>
+<button id="btnDl" class="sec">Download report (.md)</button>
+<button id="btnPrint" class="sec">Print / Save PDF</button>
+</div>
+<details class="noprint" style="margin-top:10px"><summary>AI settings</summary>
+<p class="muted">Paste your own Anthropic API key. It stays in this page's memory only (never saved, never sent anywhere except api.anthropic.com). Only aggregated statistics and a few sample complaint texts are sent — remove personal details from your CSV first.</p>
+<input type="password" id="key" placeholder="sk-ant-…" autocomplete="off">
+</details>
+<div id="report" class="ai" style="margin-top:12px"><span class="muted">Click a generate button.</span></div>
+</section>
+
+</div>
+
+<footer data-i18n-html="foot">Prototype portal — not an official government website. Analytics by GrievanceIQ. Root causes shown are data-driven <b>hypotheses</b> to be verified on the ground, not conclusions.</footer>
+</main>
+
+<div class="mbg" id="okModal" hidden role="dialog" aria-modal="true" aria-labelledby="okTitle">
+<div class="modal">
+<svg class="tick" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg>
+<h2 id="okTitle" data-i18n="ok_title">Complaint submitted successfully</h2>
+<div><span class="muted" data-i18n="ok_ticket">Ticket ID</span><br><span class="tid" id="okId"></span></div>
+<p class="muted" style="margin:6px 0 0" data-i18n="ok_msg">Please note this ticket ID. You can track your complaint with it and your mobile number.</p>
+<div class="sms"><small id="smsLabel"></small><div id="smsBody"></div></div>
+<p class="muted" style="font-size:12px;margin:8px 0 14px" data-i18n="sms_demo">Demo preview — this prototype cannot send real SMS. A live system needs an SMS gateway.</p>
+<button type="button" id="okBtn" data-i18n="btn_ok">OK</button>
+</div></div>
+
+
+<script src="logic.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

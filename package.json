@@ -1,0 +1,11 @@
+{
+  "name": "grievanceiq",
+  "version": "1.0.0",
+  "description": "Grievance root-cause intelligence and repeat-complaint prevention",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "lint": "node --check logic.js && node --check i18n.js && node --check app.js"
+  },
+  "engines": { "node": ">=18" }
+}
