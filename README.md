@@ -76,3 +76,6 @@ vercel.json     security headers for Vercel
 ## AI usage
 
 This project was designed and generated with AI assistance (Claude) through prompts. The optional in-app AI report also uses Claude and receives only aggregated statistics and a few sample complaint texts.
+
+I can improve this site and build it best
+
